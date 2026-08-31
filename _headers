@@ -1,0 +1,19 @@
+# ═══ ترويسات Cloudflare Pages — الدرع السيبراني ═══
+# تخزين مؤقت طويل لأصول Next.js المجزأة (أسماؤها تتغير مع كل بناء)
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# الخطوط المدمجة
+/_next/static/media/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# الصفحة الرئيسية — تحديث فوري لضمان إصدار البناء الجديد
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# حماية أساسية
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: geolocation=(), microphone=(), camera=()

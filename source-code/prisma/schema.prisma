@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// المستخدم — يُنشأ تلقائياً عند أول زيارة عبر رمز جهاز مخزن محلياً
+model User {
+  id         String   @id @default(cuid())
+  token      String   @unique
+  name       String   @default("متدرب جديد")
+  secretName String   @default("")
+  avatar     String?
+  xp         Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  lessons    LessonProgress[]
+  challenges SolvedChallenge[]
+  termTasks  TerminalTaskDone[]
+}
+
+// تقدم الدروس
+model LessonProgress {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId  String
+  status    String   @default("progress") // progress | done
+  earnedXp  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, lessonId])
+}
+
+// التحديات المحلولة
+model SolvedChallenge {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challengeId String
+  points      Int
+  solvedAt    DateTime @default(now())
+
+  @@unique([userId, challengeId])
+}
+
+// مهام مختبر الطرفية المنجزة
+model TerminalTaskDone {
+  id       String   @id @default(cuid())
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  taskId   String
+  earnedXp Int
+  doneAt   DateTime @default(now())
+
+  @@unique([userId, taskId])
+}
